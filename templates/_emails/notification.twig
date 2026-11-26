@@ -5,6 +5,15 @@
 {# logic to match your PHP Module: if entryId exists, it's a guide/landing page request #}
 {% set isGuideRequest = messageData.entryId is defined %}
 
+{# Field names differ between forms: contact form uses capitalised keys
+   (Phone, BestTimeToCall), guide forms use lowercase (phone, preference).
+   Twig keys are case-sensitive, so check both. #}
+{% set lastName   = messageData.LastName ?? messageData.lastName ?? '' %}
+{% set phone      = messageData.Phone ?? messageData.phone ?? null %}
+{% set callPref   = messageData.BestTimeToCall ?? messageData.preference ?? null %}
+{% set interest   = messageData.Interest ?? messageData.interest ?? null %}
+{% set bodyMessage = messageData.Body ?? messageData.body ?? null %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +45,7 @@
                             <tr>
                                 <td style="padding: 8px 0; color: #666; font-size: 14px; width: 140px;"><strong>Name:</strong></td>
                                 <td style="padding: 8px 0; color: #270E15; font-size: 14px; font-weight: 500;">
-                                    {{ submission.fromName }} {{ messageData.LastName ?? '' }}
+                                    {{ submission.fromName }} {{ lastName }}
                                 </td>
                             </tr>
                             <tr>
@@ -47,27 +56,28 @@
                             </tr>
 
                             {# Phone Field  #}
-                            {% set phone = messageData.Phone ?? null %}
                             {% if phone %}
                                 <tr>
                                     <td style="padding: 8px 0; color: #666; font-size: 14px;"><strong>Phone:</strong></td>
-                                    <td style="padding: 8px 0; color: #270E15; font-size: 14px;">{{ phone }}</td>
+                                    <td style="padding: 8px 0; color: #270E15; font-size: 14px;">
+                                        <a href="tel:{{ phone|replace({' ': ''}) }}" style="color: #270E15; text-decoration: underline;">{{ phone }}</a>
+                                    </td>
                                 </tr>
                             {% endif %}
 
                             {# Call Preference #}
-                            {% if messageData.BestTimeToCall is defined and messageData.BestTimeToCall is not empty %}
+                            {% if callPref %}
                                 <tr>
                                     <td style="padding: 8px 0; color: #666; font-size: 14px;"><strong>Call Preference:</strong></td>
-                                    <td style="padding: 8px 0; color: #270E15; font-size: 14px; text-transform: capitalize;">{{ messageData.BestTimeToCall }}</td>
+                                    <td style="padding: 8px 0; color: #270E15; font-size: 14px; text-transform: capitalize;">{{ callPref }}</td>
                                 </tr>
                             {% endif %}
 
                             {# Interest (for standard contact form) #}
-                            {% if messageData.Interest is defined %}
+                            {% if interest %}
                                 <tr>
                                     <td style="padding: 8px 0; color: #666; font-size: 14px;"><strong>Interest:</strong></td>
-                                    <td style="padding: 8px 0; color: #270E15; font-size: 14px;">{{ messageData.Interest }}</td>
+                                    <td style="padding: 8px 0; color: #270E15; font-size: 14px;">{{ interest }}</td>
                                 </tr>
                             {% endif %}
                         </table>
@@ -75,7 +85,6 @@
                 </tr>
 
                 {# Submission Details / Body #}
-                {% set bodyMessage = messageData.Body ?? null %}
                 {% if bodyMessage %}
                     <tr>
                         <td style="padding: 30px; background-color: #fafafa;">
