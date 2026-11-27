@@ -16,6 +16,22 @@
         <!-- End Google Tag Manager -->
     {% endif %}
 
+    {# Lead attribution: remember where the visitor came from (UTMs / ad click IDs + landing page) for 90 days,
+       so contact-form leads sent to the leads ledger carry their source. Read by modules/Module.php. #}
+    <script>
+        (function () {
+            try {
+                var p = new URLSearchParams(location.search), keys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'], a = {}, tagged = false;
+                keys.forEach(function (k) { var v = p.get(k); if (v) { a[k] = v.slice(0, 200); tagged = true; } });
+                var existing = document.cookie.match(/(?:^|; )fp_attr=([^;]*)/);
+                if (!tagged && existing) return; // keep the last tagged visit
+                a.landing_page = (location.origin + location.pathname).slice(0, 300);
+                if (document.referrer && document.referrer.indexOf(location.host) === -1) a.referrer = document.referrer.slice(0, 300);
+                document.cookie = 'fp_attr=' + encodeURIComponent(JSON.stringify(a)) + '; max-age=' + (90 * 86400) + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+            } catch (e) {}
+        })();
+    </script>
+
     {% set seo = seo ?? entry ?? null %}
 
     {# This is for Title #}

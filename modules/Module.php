@@ -26,6 +26,12 @@ class Module extends \yii\base\Module
     private const RATE_LIMIT = 6;
     private const RATE_WINDOW = 3600;
 
+    /**
+     * Zapier catch hook for "FoxPlan Leads — Website Form (Craft) to Ledger".
+     * Override with LEADS_WEBHOOK_URL in .env, or set it to "off" to stop sending.
+     */
+    private const LEADS_WEBHOOK_DEFAULT = 'https://hooks.zapier.com/hooks/catch/7113971/yZ4ISi3tBZQeS3Uy/';
+
     public function init(): void
     {
         parent::init();
@@ -87,6 +93,9 @@ class Module extends \yii\base\Module
         $formType = $messageData['formType'] ?? 'dynamic';
         $entryId = $messageData['entryId'] ?? null;
 
+        // Record the lead in the FoxPlan Leads Ledger (via Zapier) before sending emails.
+        $this->sendToLeadsLedger($submission, $messageData, $formType, $entryId);
+
         $systemEmail = App::env('SYSTEM_EMAIL') ?: "noreply@mg.foxplan.nz";
         $fromName = App::env('EMAIL_SENDER_NAME') ?: "Foxplan";
         $adminRecipient = App::env('ADMIN_RECIPIENT_EMAIL') ?: "accounts@ambitious.co.nz";
@@ -98,6 +107,63 @@ class Module extends \yii\base\Module
             if ($entry) {
                 $this->_sendLandingPageEmails($submission, $entry, $systemEmail, $fromName, $adminRecipient);
             }
+        }
+    }
+
+    /**
+     * Posts a genuine submission to the leads ledger webhook with the visitor's attribution
+     * (fp_attr cookie set in layout-base.twig). Failures are logged and never affect the form.
+     */
+    private function sendToLeadsLedger($submission, array $messageData, string $formType, $entryId): void
+    {
+        // Only production sends by default, so local/staging test submissions stay out of the ledger.
+        $url = App::env('LEADS_WEBHOOK_URL')
+            ?: (Craft::$app->env === 'production' ? self::LEADS_WEBHOOK_DEFAULT : null);
+        if (!$url || $url === 'off') {
+            return;
+        }
+
+        try {
+            // PHP has already URL-decoded the cookie value.
+            $attr = json_decode((string)($_COOKIE['fp_attr'] ?? ''), true);
+            $attr = is_array($attr) ? $attr : [];
+
+            // Ad click IDs without UTMs still tell us the channel.
+            if (empty($attr['utm_source']) && !empty($attr['gclid'])) {
+                $attr['utm_source'] = 'google';
+                $attr['utm_medium'] = 'cpc';
+            } elseif (empty($attr['utm_source']) && !empty($attr['fbclid'])) {
+                $attr['utm_source'] = 'facebook';
+                $attr['utm_medium'] = 'paid_social';
+            }
+
+            $formName = $formType === 'contact' ? 'contact' : ($messageData['formName'] ?? null);
+            if (!$formName && $entryId) {
+                $formName = Entry::find()->id((int)$entryId)->one()?->title;
+            }
+
+            $request = Craft::$app->getRequest();
+            $payload = [
+                'source' => 'website_form',
+                'form_name' => $formName ?: $formType,
+                'name' => trim(($submission->fromName ?? '') . ' ' . ($messageData['LastName'] ?? '')),
+                'email' => $submission->fromEmail ?? '',
+                'phone' => $messageData['Phone'] ?? '',
+                'service' => $messageData['Interest'] ?? '',
+                'message' => mb_substr((string)($messageData['Body'] ?? ''), 0, 1000),
+                'landing_page' => $attr['landing_page'] ?? ($request->getIsConsoleRequest() ? '' : (string)$request->getReferrer()),
+                'utm_source' => $attr['utm_source'] ?? '',
+                'utm_medium' => $attr['utm_medium'] ?? '',
+                'utm_campaign' => $attr['utm_campaign'] ?? '',
+                'utm_content' => $attr['utm_content'] ?? '',
+                'utm_term' => $attr['utm_term'] ?? '',
+                'submitted_at' => date('c'),
+            ];
+
+            Craft::createGuzzleClient(['timeout' => 5, 'connect_timeout' => 3])
+                ->post($url, ['json' => $payload]);
+        } catch (\Throwable $e) {
+            Craft::error('Leads ledger webhook failed: ' . $e->getMessage(), __METHOD__);
         }
     }
 
