@@ -30,6 +30,36 @@
                 document.cookie = 'fp_attr=' + encodeURIComponent(JSON.stringify(a)) + '; max-age=' + (90 * 86400) + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
             } catch (e) {}
         })();
+
+        {# Pass the remembered source on to Calendly embeds as utm_* so bookings land in the ledger with the
+           right channel. Calendly only reads UTMs from the current URL, which is lost once the visitor
+           clicks to another page, and Google Ads clicks carry a gclid, not UTMs. #}
+        window.fpCalendlyUrl = function (url) {
+            try {
+                if (!url || url.indexOf('calendly.com') === -1 || /[?&]utm_source=/.test(url)) return url;
+                var m = document.cookie.match(/(?:^|; )fp_attr=([^;]*)/);
+                if (!m) return url;
+                var a = JSON.parse(decodeURIComponent(m[1])), u = {};
+                ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function (k) { if (a[k]) u[k] = a[k]; });
+                if (!u.utm_source && a.gclid) { u.utm_source = 'google'; u.utm_medium = 'cpc'; }
+                if (!u.utm_source && a.fbclid) { u.utm_source = 'facebook'; u.utm_medium = 'paid_social'; }
+                if (!u.utm_source) return url;
+                return url + (url.indexOf('?') === -1 ? '?' : '&') + new URLSearchParams(u).toString();
+            } catch (e) { return url; }
+        };
+        (function () {
+            function tag(root) {
+                (root.querySelectorAll ? root.querySelectorAll('[data-url*="calendly.com"]') : []).forEach(function (el) {
+                    el.setAttribute('data-url', window.fpCalendlyUrl(el.getAttribute('data-url')));
+                });
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                tag(document);
+                new MutationObserver(function (list) {
+                    list.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) { tag(n.parentNode || n); } }); });
+                }).observe(document.body, { childList: true, subtree: true });
+            });
+        })();
     </script>
 
     {% set seo = seo ?? entry ?? null %}

@@ -43,7 +43,7 @@
         if (window.Calendly && this.$refs.calendlyTarget) {
             this.$refs.calendlyTarget.innerHTML = '';
             Calendly.initInlineWidget({
-                url: 'https://calendly.com/foxplansales/discovery-phone-call-clone?hide_event_type_details=1&background_color=f9efd8&primary_color=270e15&text_color=270e15',
+                url: window.fpCalendlyUrl('https://calendly.com/foxplansales/discovery-phone-call-clone?hide_event_type_details=1&background_color=f9efd8&primary_color=270e15&text_color=270e15'),
                 parentElement: this.$refs.calendlyTarget
             });
         }
