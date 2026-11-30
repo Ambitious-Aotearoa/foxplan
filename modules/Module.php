@@ -146,11 +146,12 @@ class Module extends \yii\base\Module
             $payload = [
                 'source' => 'website_form',
                 'form_name' => $formName ?: $formType,
-                'name' => trim(($submission->fromName ?? '') . ' ' . ($messageData['LastName'] ?? '')),
+                // The contact form uses LastName/Phone/Body; guide (landing page) forms use lastName/phone/body.
+                'name' => trim(($submission->fromName ?? '') . ' ' . ($messageData['LastName'] ?? $messageData['lastName'] ?? '')),
                 'email' => $submission->fromEmail ?? '',
-                'phone' => $messageData['Phone'] ?? '',
-                'service' => $messageData['Interest'] ?? '',
-                'message' => mb_substr((string)($messageData['Body'] ?? ''), 0, 1000),
+                'phone' => $messageData['Phone'] ?? $messageData['phone'] ?? '',
+                'service' => $messageData['Interest'] ?? ($formType === 'contact' ? '' : ($formName ?? '')),
+                'message' => mb_substr((string)($messageData['Body'] ?? $messageData['body'] ?? ''), 0, 1000),
                 'landing_page' => $attr['landing_page'] ?? ($request->getIsConsoleRequest() ? '' : (string)$request->getReferrer()),
                 'utm_source' => $attr['utm_source'] ?? '',
                 'utm_medium' => $attr['utm_medium'] ?? '',
