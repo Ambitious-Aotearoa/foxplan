@@ -1,4 +1,4 @@
-dateModified: 1789941395
+dateModified: 1796871884
 email:
   fromEmail: rupindernz17@gmail.com
   fromName: Foxplan
@@ -302,8 +302,8 @@ plugins:
       recaptchaDataBadge: bottomright
       recaptchaDebug: ''
       recaptchaHideBadge: '1'
-      recaptchaSecretKey: 6LcyPLYsAAAAALdGo4iQxptRTRF62Si0i0S-Cue-
-      recaptchaSiteKey: 6LcyPLYsAAAAANQmukUZ-5BHnUsisHmmsnBJxeeT
+      recaptchaSecretKey: 6LdV8kMuAAAAANrj9jpAsyriSdYiyLzCmdR85uys
+      recaptchaSiteKey: 6LdV8kMuAAAAAIJZx9W3ePgzGdzmqRXd3qDUiL8i
       recaptchaThreshold: '0.5'
       recaptchaTimeout: '5'
       recaptchaUrl: ''

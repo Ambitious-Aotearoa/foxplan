@@ -70,7 +70,7 @@
         <div class="col-span-12 md:col-span-6">
             <label for="phone" class="{{ labelClasses }}">Phone</label>
             <input type="tel" id="phone" name="fields[Phone]" placeholder="1234 567 890"
-                   class="{{ inputClasses }}"
+                   class="{{ inputClasses }}" required autocomplete="tel"
                    oninput="document.getElementById('msg-phone').value = this.value">
             <input type="hidden" id="msg-phone" name="message[Phone]">
         </div>
