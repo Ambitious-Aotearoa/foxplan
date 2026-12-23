@@ -82,6 +82,7 @@ fieldLayouts:
 fs: foxplanAssets
 handle: siteImages
 name: 'Site Images'
+propagationMethod: custom
 sortOrder: 5
 subpath: site-images
 titleTranslationKeyFormat: null

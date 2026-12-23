@@ -82,6 +82,7 @@ fieldLayouts:
 fs: foxplanAssets
 handle: newsImages
 name: 'News Images'
+propagationMethod: custom
 sortOrder: 6
 subpath: news-images
 titleTranslationKeyFormat: null

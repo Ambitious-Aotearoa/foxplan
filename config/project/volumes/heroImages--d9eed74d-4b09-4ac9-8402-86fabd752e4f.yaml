@@ -82,6 +82,7 @@ fieldLayouts:
 fs: foxplanAssets
 handle: heroImages
 name: 'Hero Images'
+propagationMethod: custom
 sortOrder: 2
 subpath: hero-images
 titleTranslationKeyFormat: null

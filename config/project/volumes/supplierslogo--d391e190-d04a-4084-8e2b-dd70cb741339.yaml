@@ -66,6 +66,7 @@ fieldLayouts:
 fs: foxplanAssets
 handle: supplierslogo
 name: 'Suppliers Logo'
+propagationMethod: custom
 sortOrder: 3
 subpath: suppliers-logo-assets
 titleTranslationKeyFormat: null

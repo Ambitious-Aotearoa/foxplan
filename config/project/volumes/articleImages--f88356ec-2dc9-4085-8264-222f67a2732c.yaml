@@ -74,6 +74,7 @@ fieldLayouts:
 fs: foxplanAssets
 handle: articleImages
 name: 'Article Images'
+propagationMethod: custom
 sortOrder: 1
 subpath: article-images
 titleTranslationKeyFormat: null

@@ -58,6 +58,7 @@ fieldLayouts:
 fs: foxplanAssets
 handle: testOptimisedVolume
 name: 'test optimised volume'
+propagationMethod: custom
 sortOrder: 7
 subpath: test-images
 titleTranslationKeyFormat: null

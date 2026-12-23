@@ -66,6 +66,7 @@ fieldLayouts:
 fs: foxplanAssets
 handle: staffImages
 name: 'Staff Images'
+propagationMethod: custom
 sortOrder: 4
 subpath: staff-assets
 titleTranslationKeyFormat: null
