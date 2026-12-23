@@ -1,0 +1,37 @@
+{# Holiday closure banner, pinned to the bottom of every page.
+   Stops showing by itself when the office reopens on 5 January 2027 (NZ time). #}
+{% if now|date('Y-m-d', 'Pacific/Auckland') < '2027-01-05' %}
+    <aside id="holiday-banner" aria-label="Holiday closure notice"
+           class="bg-foxplan-charcoal-brown text-foxplan-white font-aktiv"
+           style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 9990; border-top: 4px solid #FBC938; padding: 16px 56px 16px 20px;">
+        <div style="max-width: 1280px; margin: 0 auto; text-align: center;">
+            <p style="font-size: 16px; line-height: 1.4; margin-bottom: 6px;">
+                <strong>Need help while we’re closed?</strong>
+                <a href="{{ url('pages/Our-Suppliers') }}" class="text-foxplan-yellow underline font-bold">Contact our suppliers directly</a>
+            </p>
+            <p style="font-size: 14px; line-height: 1.5;">
+                Our office is closed from 24 December and reopens on 5 January. For emergencies, please email
+                <a href="mailto:info@foxplan.nz" class="underline">info@foxplan.nz</a>.
+                Only emergency cases will be attended to during this period.
+            </p>
+        </div>
+        <button type="button" id="holiday-banner-close" aria-label="Close holiday notice"
+                class="cursor-pointer" style="position: absolute; top: 6px; right: 8px; width: 44px; height: 44px; font-size: 26px; line-height: 1;">&times;</button>
+    </aside>
+    <script>
+        (function () {
+            var banner = document.getElementById('holiday-banner'), key = 'fp_holiday_banner_2026';
+            // Leave room under the footer so the banner never covers its links.
+            function pad() { document.body.style.paddingBottom = banner.hidden ? '' : banner.offsetHeight + 'px'; }
+            try { banner.hidden = sessionStorage.getItem(key) === 'closed'; } catch (e) {}
+            pad();
+            window.addEventListener('resize', pad);
+            window.addEventListener('load', pad);
+            document.getElementById('holiday-banner-close').addEventListener('click', function () {
+                banner.hidden = true;
+                try { sessionStorage.setItem(key, 'closed'); } catch (e) {}
+                pad();
+            });
+        })();
+    </script>
+{% endif %}

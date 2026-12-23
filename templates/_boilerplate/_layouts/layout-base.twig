@@ -137,6 +137,8 @@
     {% block blockAppBody %}{% endblock %}
 </main>
 
+{% include '_components/banner/holiday-banner.twig' only %}
+
 <script>
     // Reveal page once styles AND fonts are loaded — prevents FOUC
     (function() {

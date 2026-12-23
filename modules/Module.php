@@ -32,6 +32,12 @@ class Module extends \yii\base\Module
      */
     private const LEADS_WEBHOOK_DEFAULT = 'https://hooks.zapier.com/hooks/catch/7113971/yZ4ISi3tBZQeS3Uy/';
 
+    /**
+     * Who receives complaints from the Complaints Policy page. Override with
+     * COMPLAINTS_RECIPIENT_EMAIL in .env.
+     */
+    private const COMPLAINTS_RECIPIENT_DEFAULT = 'thea.marie@foxplan.nz';
+
     public function init(): void
     {
         parent::init();
@@ -93,11 +99,20 @@ class Module extends \yii\base\Module
         $formType = $messageData['formType'] ?? 'dynamic';
         $entryId = $messageData['entryId'] ?? null;
 
+        $systemEmail = App::env('SYSTEM_EMAIL') ?: "noreply@mg.foxplan.nz";
+        $fromName = App::env('EMAIL_SENDER_NAME') ?: "Foxplan";
+
+        // Complaints go only to the complaints recipient. They are not leads, so they stay out of the ledger.
+        if ($formType === 'complaint') {
+            if ($this->_sendComplaintEmail($submission, $messageData, $systemEmail, $fromName)) {
+                $this->markComplaintSent();
+            }
+            return;
+        }
+
         // Record the lead in the FoxPlan Leads Ledger (via Zapier) before sending emails.
         $this->sendToLeadsLedger($submission, $messageData, $formType, $entryId);
 
-        $systemEmail = App::env('SYSTEM_EMAIL') ?: "noreply@mg.foxplan.nz";
-        $fromName = App::env('EMAIL_SENDER_NAME') ?: "Foxplan";
         $adminRecipient = App::env('ADMIN_RECIPIENT_EMAIL') ?: "accounts@ambitious.co.nz";
 
         if ($formType === 'contact') {
@@ -207,6 +222,52 @@ class Module extends \yii\base\Module
 
         $cache->set($key, $count + 1, self::RATE_WINDOW);
         return false;
+    }
+
+    /**
+     * Sends a complaint to the complaints recipient. Returns true only if the mailer accepted it.
+     */
+    private function _sendComplaintEmail($submission, array $messageData, string $systemEmail, string $fromName): bool
+    {
+        try {
+            $recipient = App::env('COMPLAINTS_RECIPIENT_EMAIL') ?: self::COMPLAINTS_RECIPIENT_DEFAULT;
+            $prefix = Craft::$app->env === 'production' ? '' : '[TEST - ' . Craft::$app->env . '] ';
+
+            $msg = new Message();
+            $msg->setFrom([$systemEmail => $fromName]);
+            $msg->setTo($recipient);
+            $msg->setReplyTo($submission->fromEmail);
+            $msg->setSubject($prefix . 'New website complaint: ' . $submission->fromName);
+            $msg->setHtmlBody(Craft::$app->getView()->renderTemplate('_emails/complaint', [
+                'submission' => $submission,
+                'messageData' => $messageData,
+            ]));
+
+            if (Craft::$app->getMailer()->send($msg)) {
+                Craft::info("Complaint email sent to {$recipient}.", __METHOD__);
+                return true;
+            }
+            Craft::error("Complaint email to {$recipient} was not accepted by the mailer.", __METHOD__);
+        } catch (\Throwable $e) {
+            Craft::error('Complaint email error: ' . $e->getMessage(), __METHOD__);
+        }
+
+        return false;
+    }
+
+    /**
+     * The complaint form posts a "failed" redirect by default. Swap it for the "sent" one.
+     */
+    private function markComplaintSent(): void
+    {
+        $request = Craft::$app->getRequest();
+        if ($request->getIsConsoleRequest()) {
+            return;
+        }
+
+        $params = $request->getBodyParams();
+        $params['redirect'] = Craft::$app->getSecurity()->hashData('complaints?complaint=sent#complaint-form');
+        $request->setBodyParams($params);
     }
 
     private function _sendLandingPageEmails($submission, $entry, $systemEmail, $fromName, $adminRecipient) {

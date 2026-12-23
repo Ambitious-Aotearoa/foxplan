@@ -1,19 +1,51 @@
-<form action="#" method="POST" class="space-y-12">
+{# Emails go to COMPLAINTS_RECIPIENT_EMAIL, or Thea-Marie Nel by default (see modules/Module.php).
+
+   The posted redirect is the "not sent" state on purpose. Module.php swaps it for the "sent" state only
+   once the mailer has accepted the email, so a complaint stopped by reCAPTCHA, the rate limit or a mail
+   failure never shows a false confirmation. #}
+{% set complaintStatus = craft.app.request.getQueryParam('complaint') %}
+
+{% if complaintStatus == 'sent' %}
+    <div role="status" class="bg-foxplan-white text-foxplan-charcoal-brown p-8 mb-8">
+        <p class="font-bold mb-2">Your complaint has been sent.</p>
+        <p>Thank you for telling us. We will acknowledge it within 2 working days.</p>
+    </div>
+{% elseif complaintStatus == 'failed' %}
+    <div role="alert" class="bg-foxplan-white text-foxplan-charcoal-brown p-8 mb-8">
+        <p class="font-bold mb-2">Sorry, your complaint could not be sent.</p>
+        <p>Please try again, or call us on <a href="tel:049184659" class="underline">04 918 4659</a> and ask for our Compliance Officer.</p>
+    </div>
+{% endif %}
+
+<form action="" method="post" accept-charset="UTF-8" class="space-y-12" id="foxplan-complaint-form">
+    {{ actionInput('contact-form/send') }}
+    {{ csrfInput() }}
+    {{ craft.contactFormExtensions.recaptcha | raw }}
+    <input type="hidden" name="message[formType]" value="complaint">
+    <input type="hidden" name="message[formName]" value="Complaint">
+    <input type="hidden" name="redirect" value="{{ 'complaints?complaint=failed#complaint-form'|hash }}">
+
+    {# Honeypot: must stay empty (see modules/Module.php) #}
+    <div aria-hidden="true" style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;">
+        <label>Website</label>
+        <input type="text" name="message[website]" tabindex="-1" autocomplete="off">
+    </div>
+
     {# Section: Your Details #}
     <div>
         <h3 class="font-serif text-2xl text-foxplan-charcoal-brown mb-8">Your details</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
             <div class="flex flex-col border-b border-gray-300 pb-2">
                 <label class="text-xs uppercase tracking-wider text-foxplan-charcoal-brown mb-1">Full Name*</label>
-                <input type="text" name="full_name" placeholder="John Doe" required class="bg-transparent focus:outline-none text-lg">
+                <input type="text" name="fromName" placeholder="John Doe" required class="bg-transparent focus:outline-none text-lg">
             </div>
             <div class="flex flex-col border-b border-gray-300 pb-2">
                 <label class="text-xs uppercase tracking-wider text-foxplan-charcoal-brown mb-1">Email Address*</label>
-                <input type="email" name="email" placeholder="johndoe@email.com" required class="bg-transparent focus:outline-none text-lg">
+                <input type="email" name="fromEmail" placeholder="johndoe@email.com" required class="bg-transparent focus:outline-none text-lg">
             </div>
             <div class="flex flex-col border-b border-gray-300 pb-2">
                 <label class="text-xs uppercase tracking-wider text-foxplan-charcoal-brown mb-1">Phone Number*</label>
-                <input type="tel" name="phone" placeholder="1234 5678 901" required class="bg-transparent focus:outline-none text-lg">
+                <input type="tel" name="message[Phone]" placeholder="1234 5678 901" required class="bg-transparent focus:outline-none text-lg">
             </div>
         </div>
     </div>
@@ -24,11 +56,11 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 mb-12">
             <div class="flex flex-col border-b border-gray-300 pb-2">
                 <label class="text-xs uppercase tracking-wider text-foxplan-charcoal-brown mb-1">Who is your adviser? (if known)</label>
-                <input type="text" name="adviser_name" placeholder="Adviser name" class="bg-transparent focus:outline-none text-lg">
+                <input type="text" name="message[Adviser]" placeholder="Adviser name" class="bg-transparent focus:outline-none text-lg">
             </div>
             <div class="flex flex-col border-b border-gray-300 pb-2 relative">
                 <label class="text-xs uppercase tracking-wider text-foxplan-charcoal-brown mb-1">Service related to?*</label>
-                <select name="service_type" required class="bg-transparent focus:outline-none text-lg appearance-none cursor-pointer pr-8">
+                <select name="message[Service]" required class="bg-transparent focus:outline-none text-lg appearance-none cursor-pointer pr-8">
                     <option value="" disabled selected>Select a service</option>
                     <option value="investments">Investments</option>
                     <option value="mortgages">Mortgages</option>
@@ -47,11 +79,11 @@
         <div class="space-y-12">
             <div class="flex flex-col border-b border-gray-300 pb-2">
                 <label class="text-xs uppercase tracking-wider text-foxplan-charcoal-brown mb-1">Please describe your complaint*</label>
-                <textarea name="description" placeholder="Enter your message" rows="2" required class="bg-transparent focus:outline-none text-lg resize-none"></textarea>
+                <textarea name="message[Complaint]" placeholder="Enter your message" rows="2" required class="bg-transparent focus:outline-none text-lg resize-none"></textarea>
             </div>
             <div class="flex flex-col border-b border-gray-300 pb-2">
                 <label class="text-xs uppercase tracking-wider text-foxplan-charcoal-brown mb-1">What is your preferred outcome?*</label>
-                <textarea name="outcome" placeholder="Enter your message" rows="2" required class="bg-transparent focus:outline-none text-lg resize-none"></textarea>
+                <textarea name="message[PreferredOutcome]" placeholder="Enter your message" rows="2" required class="bg-transparent focus:outline-none text-lg resize-none"></textarea>
             </div>
         </div>
     </div>
