@@ -1,8 +1,8 @@
-dateModified: 1796871884
+dateModified: 1797987953
 email:
-  fromEmail: rupindernz17@gmail.com
+  fromEmail: $SYSTEM_EMAIL
   fromName: Foxplan
-  replyToEmail: jamie@ambitious.co.nz
+  replyToEmail: $REPLY_TO_EMAIL
   template: null
   transportSettings:
     apiKey: $MAILGUN_API_KEY
@@ -302,8 +302,8 @@ plugins:
       recaptchaDataBadge: bottomright
       recaptchaDebug: ''
       recaptchaHideBadge: '1'
-      recaptchaSecretKey: 6LdV8kMuAAAAANrj9jpAsyriSdYiyLzCmdR85uys
-      recaptchaSiteKey: 6LdV8kMuAAAAAIJZx9W3ePgzGdzmqRXd3qDUiL8i
+      recaptchaSecretKey: $RECAPTCHA_SECRET_KEY
+      recaptchaSiteKey: $RECAPTCHA_SITE_KEY
       recaptchaThreshold: '0.5'
       recaptchaTimeout: '5'
       recaptchaUrl: ''
